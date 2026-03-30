@@ -1,0 +1,86 @@
+# StockApp — Cursor Rules
+
+Stock research web application with Next.js 15, TypeScript, Tailwind CSS v4, Recharts, Prisma, and Vercel AI SDK.
+
+## Project Structure
+
+```
+src/
+  app/                      # Next.js 15 App Router
+    (dashboard)/            # Route group — shared sidebar+topnav shell
+      layout.tsx
+      search/page.tsx       # Stock search landing
+      stock/[ticker]/       # Stock detail (chart, financials, IR links)
+      watchlist/page.tsx    # Watchlist management
+      ai/page.tsx           # Standalone AI chat
+    api/                    # API routes (server-side, keeps keys private)
+      stock/                # search, quote, chart, financials, ir-links
+      watchlist/            # CRUD (Prisma)
+      ai/chat/              # Multi-LLM streaming chat
+  components/
+    ui/                     # Primitive UI components (Button, Card, etc.)
+    layout/                 # Sidebar, TopNav, ThemeProvider
+    stock/                  # SearchBar, StockHeader, PriceChart, FinancialsPanel, etc.
+    watchlist/              # WatchlistView, WatchlistTable, CreateWatchlistDialog
+    ai/                     # ChatPanel, ChatMessage, ModelSelector, ChatInput
+  lib/
+    stock-provider/         # Provider abstraction — types.ts defines the interface
+    ai/                     # providers.ts (MODEL_REGISTRY), system-prompt.ts
+    prisma.ts               # Prisma client singleton
+    utils.ts                # cn(), formatCurrency(), formatPercent(), formatLargeNumber()
+  hooks/
+    useStockSearch.ts       # Debounced search via SWR
+    useStockQuote.ts        # Quote polling (30s interval)
+    useWatchlist.ts         # Watchlist CRUD
+    useAIChat.ts            # Vercel AI useChat wrapper
+  types/
+    stock.ts                # Re-exports from lib/stock-provider/types.ts
+    watchlist.ts
+    ai.ts
+```
+
+## Coding Conventions
+
+### Imports
+- Always use the `@/*` path alias (maps to `src/*`)
+- Never import from a specific stock provider file directly — use `@/lib/stock-provider`
+
+### Components
+- Client components: add `"use client"` directive, use hooks
+- Server components: default (no directive), async, can call `stockProvider` directly
+- Keep components in named directories matching their domain (stock/, watchlist/, ai/)
+
+### TypeScript
+- Strict mode is on — no `any`, no non-null assertions without a comment
+- All API route handlers validate input with Zod before using it
+- All types for stock data originate from `src/lib/stock-provider/types.ts`
+
+### Styling
+- Tailwind CSS v4 — no `tailwind.config.ts`, tokens are in `src/app/globals.css` `@theme {}`
+- Use `cn()` from `@/lib/utils` for conditional classes
+- For Recharts colors, use CSS variables `var(--color-*)` directly (not Tailwind classes)
+
+### Stock Data
+The `StockProvider` interface in `src/lib/stock-provider/types.ts` is the single source of truth for data shapes. If you add a field, add it there first.
+
+### AI Integration
+Add new models in `src/lib/ai/providers.ts` — add to `MODEL_REGISTRY` and `MODEL_OPTIONS`. The `/api/ai/chat` route reads `modelId` from the request body and looks it up in the registry.
+
+## Dev Commands
+
+```bash
+npm run dev          # Start dev server (http://localhost:3000)
+npm run build        # Production build
+npm run lint         # ESLint
+npm run db:migrate   # Run Prisma migrations
+npm run db:generate  # Regenerate Prisma client
+npm run db:studio    # Prisma Studio GUI
+```
+
+## Environment Setup
+
+Copy `.env.example` to `.env.local` and fill in:
+- `DATABASE_URL` — defaults to `file:./dev.db` (SQLite)
+- `STOCK_DATA_PROVIDER` — `alpha_vantage` | `polygon` | `finnhub`
+- Matching API key for the chosen provider
+- At least one AI key: `OPENAI_API_KEY`, `ANTHROPIC_API_KEY`, or `GROQ_API_KEY`
