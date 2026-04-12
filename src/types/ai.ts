@@ -7,10 +7,7 @@ export type AIModelId =
   | "o1-mini"
   | "claude-opus-4-6"
   | "claude-sonnet-4-6"
-  | "claude-haiku-4-5"
-  | "llama-3.1-70b"
-  | "llama-3.1-8b"
-  | "mixtral-8x7b";
+  | "claude-haiku-4-5";
 
 export type ModelOption = (typeof MODEL_OPTIONS)[number];
 
