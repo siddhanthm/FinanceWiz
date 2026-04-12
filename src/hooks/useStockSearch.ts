@@ -23,7 +23,7 @@ export function useStockSearch(query: string, debounceMs = 300) {
   );
 
   return {
-    results: data ?? [],
+    results: Array.isArray(data) ? data : [],
     isLoading: isLoading && shouldFetch,
     error,
   };

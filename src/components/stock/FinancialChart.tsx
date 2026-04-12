@@ -33,7 +33,7 @@ export function FinancialChart({
 
   return (
     <ResponsiveContainer width="100%" height={220}>
-      <BarChart data={data} margin={{ top: 5, right: 20, left: 10, bottom: 5 }}>
+      <BarChart data={[...data].reverse()} margin={{ top: 5, right: 20, left: 10, bottom: 5 }}>
         <CartesianGrid strokeDasharray="3 3" stroke="var(--color-border)" vertical={false} />
         <XAxis
           dataKey="period"
@@ -58,7 +58,7 @@ export function FinancialChart({
           }}
         />
         <Bar dataKey="value" radius={[3, 3, 0, 0]}>
-          {data.map((entry, idx) => (
+          {[...data].reverse().map((entry, idx) => (
             <Cell
               key={idx}
               fill={entry.value >= 0 ? color : "var(--color-chart-down)"}

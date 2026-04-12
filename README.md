@@ -10,7 +10,7 @@ A stock research web application featuring real-time price charts, financial met
 - **Key Statistics** — Market cap, P/E ratio, 52-week high/low, volume, beta, dividend yield
 - **Watchlists** — Create multiple watchlists, add/remove stocks, quick metrics at a glance
 - **Investor Relations** — Direct links to IR page, earnings, SEC filings, press releases
-- **AI Research Assistant** — Powered by your choice of model: GPT-4o, Claude, Llama, Mixtral, and more
+- **AI Research Assistant** — Powered by your choice of OpenAI or Anthropic models
 
 ## Tech Stack
 
@@ -21,7 +21,7 @@ A stock research web application featuring real-time price charts, financial met
 | Styling | Tailwind CSS v4 |
 | UI Components | Custom shadcn/ui-compatible |
 | Charts | Recharts |
-| AI | Vercel AI SDK — OpenAI, Anthropic, Groq |
+| AI | Vercel AI SDK — OpenAI, Anthropic |
 | Database | Prisma + SQLite (dev) / PostgreSQL (prod) |
 | Data Fetching | SWR (client) + Next.js fetch caching (server) |
 
@@ -43,15 +43,11 @@ cp .env.example .env.local
 
 Open `.env.local` and fill in your API keys:
 
-**Stock Data** — pick one provider:
-- [Alpha Vantage](https://www.alphavantage.co/support/#api-key) (free tier available, fully implemented)
-- [Polygon.io](https://polygon.io/dashboard/api-keys) (stub — needs implementation)
-- [Finnhub](https://finnhub.io/dashboard) (stub — needs implementation)
+**Stock Data** — [Alpha Vantage](https://www.alphavantage.co/support/#api-key) (free tier available)
 
 **AI Providers** — add at least one:
 - [OpenAI](https://platform.openai.com/api-keys) — GPT-4o, GPT-4o Mini
 - [Anthropic](https://console.anthropic.com/settings/keys) — Claude Opus, Sonnet, Haiku
-- [Groq](https://console.groq.com/keys) — Llama 3.1, Mixtral (free tier)
 
 ### 3. Set up the database
 
@@ -105,7 +101,7 @@ The app uses an abstraction layer so providers are swappable without touching co
 1. Implement the `StockProvider` interface from `src/lib/stock-provider/types.ts`
 2. Add your class in `src/lib/stock-provider/<name>.ts`
 3. Register it in `src/lib/stock-provider/index.ts`
-4. Set `STOCK_DATA_PROVIDER=<name>` in your `.env.local`
+4. Set `ALPHA_VANTAGE_API_KEY` in your `.env.local`
 
 ## Adding an AI Model
 

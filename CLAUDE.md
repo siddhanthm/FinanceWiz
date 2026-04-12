@@ -28,7 +28,7 @@ npm run dev                   # http://localhost:3000
 - **Styling**: Tailwind CSS v4 (CSS-first config in `src/app/globals.css`)
 - **UI Components**: Custom shadcn/ui-compatible components in `src/components/ui/`
 - **Charts**: Recharts (price + financial bar charts)
-- **AI**: Vercel AI SDK v4 — OpenAI, Anthropic, Groq via `src/lib/ai/providers.ts`
+- **AI**: Vercel AI SDK v4 — OpenAI and Anthropic via `src/lib/ai/providers.ts`
 - **Database**: Prisma + SQLite (dev) for watchlist persistence
 - **Data Fetching**: SWR for client-side, Next.js fetch with Cache-Control for server
 
@@ -37,15 +37,16 @@ npm run dev                   # http://localhost:3000
 ### Path Aliases
 `@/*` maps to `src/*` — always use this for imports.
 
+### Prisma env files
+`prisma.config.ts` at the repo root loads `.env` then `.env.local` (with override) before Prisma runs, so `DATABASE_URL` in `.env.local` works for `prisma migrate`, `prisma studio`, etc. Next.js already loads `.env.local` at runtime; this keeps the CLI aligned.
+
 ### Stock Data Abstraction
 All stock data flows through the provider interface:
 ```
 src/lib/stock-provider/
   types.ts          ← StockProvider interface + all data types (source of truth)
-  index.ts          ← factory + singleton, reads STOCK_DATA_PROVIDER env var
-  alpha-vantage.ts  ← Alpha Vantage implementation (primary)
-  polygon.ts        ← Polygon.io (stub, not yet implemented)
-  finnhub.ts        ← Finnhub (stub, not yet implemented)
+  index.ts          ← singleton Alpha Vantage provider
+  alpha-vantage.ts  ← Alpha Vantage implementation
 ```
 **Rule**: never import from a specific provider directly — always import from `@/lib/stock-provider`.
 
@@ -80,14 +81,13 @@ No `tailwind.config.ts` — design tokens are CSS variables in `@theme {}` block
 ## Environment Variables
 See `.env.example` for all required variables. At minimum you need:
 - `DATABASE_URL` (defaults to SQLite)
-- `STOCK_DATA_PROVIDER` + the matching `*_API_KEY`
-- At least one AI provider key (`OPENAI_API_KEY` or `ANTHROPIC_API_KEY` or `GROQ_API_KEY`)
+- `ALPHA_VANTAGE_API_KEY`
+- At least one AI provider key (`OPENAI_API_KEY` or `ANTHROPIC_API_KEY`)
 
 ## Adding a New Stock Data Provider
 1. Create `src/lib/stock-provider/<name>.ts` implementing `StockProvider`
-2. Add a case to the factory in `src/lib/stock-provider/index.ts`
-3. Add the env var to `.env.example`
-4. Update the `ProviderName` type in `index.ts`
+2. Wire it in `src/lib/stock-provider/index.ts` (e.g. env-based factory)
+3. Add any new env vars to `.env.example`
 
 ## Adding a New AI Model
 1. Import the provider SDK in `src/lib/ai/providers.ts`

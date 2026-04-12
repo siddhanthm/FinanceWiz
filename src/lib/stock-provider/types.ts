@@ -20,11 +20,11 @@ export interface StockQuote {
   previousClose: number;
   volume: number;
   avgVolume: number;
-  marketCap: number;
+  marketCap: number | null;
   peRatio: number | null;
   eps: number | null;
-  week52High: number;
-  week52Low: number;
+  week52High: number | null;
+  week52Low: number | null;
   dividendYield: number | null;
   beta: number | null;
   marketStatus: "open" | "closed" | "pre" | "after";

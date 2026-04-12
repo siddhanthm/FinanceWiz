@@ -24,7 +24,13 @@ async function avFetch(params: Record<string, string>): Promise<unknown> {
   }
   const res = await fetch(url.toString(), { next: { revalidate: 60 } });
   if (!res.ok) throw new Error(`Alpha Vantage request failed: ${res.status}`);
-  return res.json();
+  const json = (await res.json()) as Record<string, unknown>;
+  if (json["Information"] || json["Note"]) {
+    throw new Error(
+      `Alpha Vantage rate limit or API restriction: ${json["Information"] ?? json["Note"]}`
+    );
+  }
+  return json;
 }
 
 // Maps ChartRange to Alpha Vantage outputsize / interval
@@ -93,13 +99,21 @@ export class AlphaVantageProvider implements StockProvider {
     const q = data["Global Quote"] ?? {};
 
     // Alpha Vantage doesn't provide all fields in one call; overview fills the gaps
-    const overview = (await avFetch({ function: "OVERVIEW", symbol: ticker })) as Record<
-      string,
-      string
-    >;
+    let overview: Record<string, string> = {};
+    try {
+      overview = (await avFetch({ function: "OVERVIEW", symbol: ticker })) as Record<
+        string,
+        string
+      >;
+    } catch (err) {
+      console.warn(`[getQuote] OVERVIEW fetch failed for ${ticker}:`, err);
+    }
 
     const price = parseFloat(q["05. price"] ?? "0");
     const prevClose = parseFloat(q["08. previous close"] ?? "0");
+
+    const parseNum = (v: string | undefined) =>
+      v && v !== "None" && v !== "-" ? parseFloat(v) : null;
 
     return {
       ticker,
@@ -112,16 +126,14 @@ export class AlphaVantageProvider implements StockProvider {
       low: parseFloat(q["04. low"] ?? "0"),
       previousClose: prevClose,
       volume: parseInt(q["06. volume"] ?? "0", 10),
-      avgVolume: parseInt(overview["SharesFloat"] ?? "0", 10),
-      marketCap: parseFloat(overview["MarketCapitalization"] ?? "0"),
-      peRatio: overview["PERatio"] ? parseFloat(overview["PERatio"]) : null,
-      eps: overview["EPS"] ? parseFloat(overview["EPS"]) : null,
-      week52High: parseFloat(overview["52WeekHigh"] ?? "0"),
-      week52Low: parseFloat(overview["52WeekLow"] ?? "0"),
-      dividendYield: overview["DividendYield"]
-        ? parseFloat(overview["DividendYield"])
-        : null,
-      beta: overview["Beta"] ? parseFloat(overview["Beta"]) : null,
+      avgVolume: parseInt(overview["200DayMovingAverage"] ?? "0", 10),
+      marketCap: parseNum(overview["MarketCapitalization"]) || null,
+      peRatio: parseNum(overview["PERatio"]),
+      eps: parseNum(overview["EPS"]),
+      week52High: parseNum(overview["52WeekHigh"]) || null,
+      week52Low: parseNum(overview["52WeekLow"]) || null,
+      dividendYield: parseNum(overview["DividendYield"]),
+      beta: parseNum(overview["Beta"]),
       marketStatus: "closed", // Alpha Vantage doesn't expose real-time market status
       timestamp: q["07. latest trading day"] ?? new Date().toISOString(),
     };

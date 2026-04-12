@@ -2,13 +2,12 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Search, BookMarked, Bot, TrendingUp } from "lucide-react";
+import { Search, BookMarked, TrendingUp } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const navItems = [
   { href: "/search", label: "Search", icon: Search },
   { href: "/watchlist", label: "Watchlist", icon: BookMarked },
-  { href: "/ai", label: "AI Chat", icon: Bot },
 ];
 
 export function Sidebar() {
@@ -41,12 +40,6 @@ export function Sidebar() {
         ))}
       </nav>
 
-      {/* Footer */}
-      <div className="border-t p-3">
-        <p className="text-xs text-muted-foreground px-3">
-          Data for informational purposes only. Not financial advice.
-        </p>
-      </div>
     </aside>
   );
 }

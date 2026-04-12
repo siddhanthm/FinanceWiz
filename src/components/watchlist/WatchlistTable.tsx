@@ -52,7 +52,7 @@ function WatchlistRow({
         {quote ? formatPercent(quote.changePercent) : "—"}
       </td>
       <td className="px-4 py-3 text-right tabular-nums hidden lg:table-cell">
-        {quote ? formatLargeNumber(quote.marketCap) : "—"}
+        {quote?.marketCap ? formatLargeNumber(quote.marketCap) : "—"}
       </td>
       <td className="px-4 py-3 text-right tabular-nums hidden lg:table-cell">
         {quote?.peRatio ? quote.peRatio.toFixed(1) : "—"}
